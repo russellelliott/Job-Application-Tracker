@@ -408,7 +408,7 @@ export default function EditApplicationForm() {
                   />
                   <Autocomplete freeSolo options={allContacts.filter((ct) => {
                     if (ct.email?.toLowerCase().includes((c.email || '').toLowerCase())) return true;
-                    return ct.name?.toLowerCase().includes((c.email || '').toLowerCase()) || ct.phone?.toLowerCase().includes((c.email || '').toLowerCase()) || ct.linkedin_url?.toLowerCase().includes((c.email || '').toLowerCase()) || ct.connection_type?.toLowerCase().includes((c.email || '').toLowerCase());
+                    return ct.phone?.toLowerCase().includes((c.email || '').toLowerCase()) || ct.linkedin_url?.toLowerCase().includes((c.email || '').toLowerCase()) || ct.connection_type?.toLowerCase().includes((c.email || '').toLowerCase());
                   })} isOptionEqualToValue={(option, value) => option.company + (option.email || '') === (value as any).company + ((value as any).email || '')} value={c.email ? { ...c, company: '' } : null}
                     onChange={(event, newValue) => {
                       if (newValue && typeof newValue !== 'string') {
@@ -418,7 +418,7 @@ export default function EditApplicationForm() {
                           return { ...(prev || {}), contacts };
                         });
                       }
-                    }} getOptionLabel={(option) => { if (typeof option === 'string') return option; const label = option.name || option.email || ''; return option.company ? `${label} (${option.company})` : label; }}
+                    }} getOptionLabel={(option) => { if (typeof option === 'string') return option; const label = option.email || option.name || ''; return option.company ? `${label} (${option.company})` : label; }}
                     renderInput={(params) => (<TextField {...params} label="Email" onChange={(e) => setContactField(idx, 'email', e.target.value)} />)}
                     renderOption={(props, option) => (<li {...props}><div><div>{option.name || option.email || '(no name)'}</div><div style={{ fontSize: 12, color: '#666' }}>{option.company}{[option.email, option.phone, option.linkedin_url].filter(Boolean).join(' · ')}</div></div></li>)}
                   />

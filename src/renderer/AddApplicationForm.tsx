@@ -513,7 +513,6 @@ export default function AddApplicationForm({
                         if (ct.email?.toLowerCase().includes((c.email || '').toLowerCase())) return true;
                         // Fallback: match any other field
                         return (
-                          ct.name?.toLowerCase().includes((c.email || '').toLowerCase()) ||
                           ct.phone?.toLowerCase().includes((c.email || '').toLowerCase()) ||
                           ct.linkedin_url?.toLowerCase().includes((c.email || '').toLowerCase()) ||
                           ct.connection_type?.toLowerCase().includes((c.email || '').toLowerCase())
@@ -542,7 +541,7 @@ export default function AddApplicationForm({
                     }}
                     getOptionLabel={(option) => {
                       if (typeof option === 'string') return option;
-                      const label = option.name || option.email || '';
+                      const label = option.email || option.name || '';
                       return option.company ? `${label} (${option.company})` : label;
                     }}
                     renderInput={(params) => (
