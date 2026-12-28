@@ -100,6 +100,9 @@ export default function ViewApplication() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [submittedSnackOpen, setSubmittedSnackOpen] = useState(false);
+  const [convertingToDraft, setConvertingToDraft] = useState(false);
+  const [confirmConvertToDraftOpen, setConfirmConvertToDraftOpen] = useState(false);
+  const [convertedSnackOpen, setConvertedSnackOpen] = useState(false);
 
   useEffect(() => {
     if (!id) {
@@ -148,6 +151,13 @@ export default function ViewApplication() {
     [app],
   );
 
+  const isConvertibleToDraft = useMemo(() => {
+    const timeline = app?.timeline || [];
+    if (timeline.length !== 1) return false;
+    const ev = timeline[0];
+    return (ev?.stage || '') === 'Application Submitted';
+  }, [app]);
+
   const markAsSubmittedToday = async () => {
     if (!app || !appId || hasSubmitted || submitting) return;
     setSubmitting(true);
@@ -168,6 +178,26 @@ export default function ViewApplication() {
       setSubmittedSnackOpen(true);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const convertToDraft = async () => {
+    if (!app || !appId || !isConvertibleToDraft || convertingToDraft) return;
+    setConvertingToDraft(true);
+    const timeline = [
+      {
+        stage: 'Draft',
+        date: (app.timeline as TimelineEvent[])[0].date,
+        notes: null,
+      } as TimelineEvent,
+    ];
+
+    try {
+      await updateApplication({ ...(app as JobApplication), id: appId, timeline });
+      setApp((prev) => (prev ? { ...prev, timeline } : prev));
+      setConvertedSnackOpen(true);
+    } finally {
+      setConvertingToDraft(false);
     }
   };
 
@@ -380,6 +410,17 @@ export default function ViewApplication() {
         >
           Edit
         </Button>
+        {isConvertibleToDraft && (
+          <Button
+            variant="outlined"
+            color="warning"
+            startIcon={<CheckCircleIcon />}
+            onClick={() => setConfirmConvertToDraftOpen(true)}
+            disabled={convertingToDraft}
+          >
+            {convertingToDraft ? 'Converting...' : 'Convert to Draft'}
+          </Button>
+        )}
         <Button
           variant="contained"
           color="success"
@@ -423,6 +464,37 @@ export default function ViewApplication() {
         </DialogActions>
       </Dialog>
 
+      <Dialog
+        open={confirmConvertToDraftOpen}
+        onClose={() => {
+          if (!convertingToDraft) setConfirmConvertToDraftOpen(false);
+        }}
+      >
+        <DialogTitle>Convert to draft?</DialogTitle>
+        <DialogContent>
+          This will replace the Application Submitted event with a Draft event, keeping the same date. Only applications with a single submitted event can be converted.
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setConfirmConvertToDraftOpen(false)}
+            disabled={convertingToDraft}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="warning"
+            disabled={convertingToDraft}
+            onClick={async () => {
+              await convertToDraft();
+              setConfirmConvertToDraftOpen(false);
+            }}
+          >
+            {convertingToDraft ? 'Converting...' : 'Confirm'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <Snackbar
         open={submittedSnackOpen}
         autoHideDuration={2200}
@@ -434,6 +506,20 @@ export default function ViewApplication() {
           sx={{ width: '100%' }}
         >
           Application marked as submitted.
+        </Alert>
+      </Snackbar>
+
+      <Snackbar
+        open={convertedSnackOpen}
+        autoHideDuration={2200}
+        onClose={() => setConvertedSnackOpen(false)}
+      >
+        <Alert
+          onClose={() => setConvertedSnackOpen(false)}
+          severity="success"
+          sx={{ width: '100%' }}
+        >
+          Application converted to draft.
         </Alert>
       </Snackbar>
     </div>
